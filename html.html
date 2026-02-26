@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JS Kataloqu</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Unbounded:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07070e;--s1:#0f0f1a;--s2:#171724;--s3:#1e1e2e;
+  --border:#252535;--text:#e0e0f0;--muted:#6a6a8a;
+  --arr:#ff6b6b;--str:#ffd93d;--num:#6bcb77;--obj:#4d96ff;
+  --fn:#c77dff;--for:#ff9a3c;--js:#f7df1e;
+  --code-bg:#0a0a14;--accent:#ff6b6b;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:999px}
+
+/* HOME */
+#home{display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:60px 20px 80px}
+.home-bg{position:fixed;inset:0;pointer-events:none;background:
+  radial-gradient(ellipse 60% 40% at 15% 15%,rgba(255,107,107,0.07) 0%,transparent 60%),
+  radial-gradient(ellipse 50% 40% at 85% 85%,rgba(77,150,255,0.07) 0%,transparent 60%),
+  radial-gradient(ellipse 40% 30% at 50% 50%,rgba(247,223,30,0.04) 0%,transparent 70%)}
+.hero-badge{background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:999px;padding:6px 20px;font-size:.72rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:28px;font-family:'Space Mono',monospace}
+.hero-title{font-family:'Unbounded',sans-serif;font-size:clamp(3rem,9vw,7rem);font-weight:900;line-height:.9;text-align:center;margin-bottom:16px;letter-spacing:-3px}
+.t-js{background:linear-gradient(135deg,#ffd93d,#ff6b6b 50%,#c77dff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.t-ref{color:rgba(255,255,255,0.09)}
+.hero-sub{color:var(--muted);font-size:.95rem;text-align:center;margin-bottom:60px;max-width:480px;line-height:1.7}
+.catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;width:100%;max-width:1100px}
+.cat-card{position:relative;background:var(--s1);border:1px solid var(--border);border-radius:20px;padding:26px 28px 36px;cursor:pointer;transition:all 0.3s cubic-bezier(.34,1.56,.64,1);overflow:hidden}
+.cat-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s;border-radius:20px}
+.cat-card:hover{transform:translateY(-6px) scale(1.01)}
+.cat-card:hover::before{opacity:1}
+.cat-arr::before,.cat-arr:hover{--glow:255,107,107}
+.cat-str::before,.cat-str:hover{--glow:255,217,61}
+.cat-num::before,.cat-num:hover{--glow:107,203,119}
+.cat-obj::before,.cat-obj:hover{--glow:77,150,255}
+.cat-fn::before,.cat-fn:hover{--glow:199,125,255}
+.cat-for::before,.cat-for:hover{--glow:255,154,60}
+.cat-js::before,.cat-js:hover{--glow:247,223,30}
+.cat-arr::before{background:linear-gradient(135deg,rgba(255,107,107,.13),transparent)}
+.cat-str::before{background:linear-gradient(135deg,rgba(255,217,61,.13),transparent)}
+.cat-num::before{background:linear-gradient(135deg,rgba(107,203,119,.13),transparent)}
+.cat-obj::before{background:linear-gradient(135deg,rgba(77,150,255,.13),transparent)}
+.cat-fn::before{background:linear-gradient(135deg,rgba(199,125,255,.13),transparent)}
+.cat-for::before{background:linear-gradient(135deg,rgba(255,154,60,.13),transparent)}
+.cat-js::before{background:linear-gradient(135deg,rgba(247,223,30,.13),transparent)}
+.cat-card:hover{box-shadow:0 20px 50px rgba(var(--glow),.22),0 0 0 1px rgba(var(--glow),.4)}
+.cat-icon{font-size:2.2rem;margin-bottom:14px;display:block;position:relative;z-index:1}
+.cat-name{font-family:'Unbounded',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:5px;position:relative;z-index:1}
+.cat-arr .cat-name{color:var(--arr)}.cat-str .cat-name{color:var(--str)}.cat-num .cat-name{color:var(--num)}
+.cat-obj .cat-name{color:var(--obj)}.cat-fn .cat-name{color:var(--fn)}.cat-for .cat-name{color:var(--for)}.cat-js .cat-name{color:var(--js)}
+.cat-desc{color:var(--muted);font-size:.82rem;line-height:1.55;margin-bottom:14px;position:relative;z-index:1}
+.cat-count{font-family:'Space Mono',monospace;font-size:.68rem;color:var(--muted);position:relative;z-index:1}
+.cat-arrow{position:absolute;bottom:22px;right:22px;font-size:1.3rem;opacity:.25;transition:all .3s;z-index:1}
+.cat-card:hover .cat-arrow{opacity:1;transform:translate(3px,-3px)}
+
+/* PAGES */
+.page{display:none;min-height:100vh}
+.page.active{display:block}
+.page-header{position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);background:rgba(7,7,14,.88);border-bottom:1px solid var(--border);padding:14px 32px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.back-btn{background:var(--s2);border:1px solid var(--border);color:var(--text);padding:7px 16px;border-radius:10px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.83rem;font-weight:600;transition:all .2s}
+.back-btn:hover{border-color:var(--accent);color:var(--accent)}
+.page-title-wrap{display:flex;align-items:center;gap:10px}
+.page-icon{font-size:1.6rem}
+.page-title{font-family:'Unbounded',sans-serif;font-size:1.2rem;font-weight:700}
+.page-subtitle{color:var(--muted);font-size:.75rem}
+.page-body{padding:28px 32px;max-width:1100px;margin:0 auto}
+
+/* INFO BANNER */
+.info-banner{background:linear-gradient(135deg,var(--s2),var(--s3));border:1px solid var(--border);border-radius:18px;padding:24px 28px;margin-bottom:24px;position:relative;overflow:hidden}
+.info-banner::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),transparent)}
+.info-banner h2{font-family:'Unbounded',sans-serif;font-size:.9rem;font-weight:700;margin-bottom:10px;color:var(--accent)}
+.info-banner p{color:#b0b0c8;font-size:.86rem;line-height:1.7}
+.info-banner code,.method-desc code,.js-card-body code{font-family:'Space Mono',monospace;font-size:.76rem;background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:1px 5px;color:#c3e88d}
+
+/* TABS */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.tab{padding:7px 18px;border-radius:999px;border:1px solid var(--border);background:var(--s1);color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:600;transition:all .2s}
+.tab.active,.tab:hover{border-color:var(--accent);color:var(--accent)}
+
+/* CARDS */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.method-card{background:var(--s2);border:1px solid var(--border);border-radius:14px;padding:20px;transition:all .3s;position:relative;overflow:hidden}
+.method-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;opacity:0;transition:opacity .3s;background:linear-gradient(90deg,var(--accent),transparent)}
+.method-card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.1)}
+.method-card:hover::after{opacity:1}
+.method-name{font-family:'Space Mono',monospace;font-size:.95rem;font-weight:700;margin-bottom:2px;color:var(--accent)}
+.method-sig{font-family:'Space Mono',monospace;font-size:.67rem;color:var(--muted);margin-bottom:10px}
+.method-desc{color:#b0b0c8;font-size:.85rem;line-height:1.65;margin-bottom:12px}
+.method-desc strong{color:var(--text)}
+.tag{display:inline-block;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;padding:3px 9px;border-radius:999px;margin-bottom:10px;margin-right:5px}
+.tag-mut{background:rgba(255,107,107,.15);color:#ff9999;border:1px solid rgba(255,107,107,.25)}
+.tag-new{background:rgba(107,203,119,.12);color:#8ee898;border:1px solid rgba(107,203,119,.2)}
+.tag-bool{background:rgba(255,217,61,.1);color:#ffe680;border:1px solid rgba(255,217,61,.2)}
+.tag-str{background:rgba(77,150,255,.1);color:#99c4ff;border:1px solid rgba(77,150,255,.2)}
+.tag-num{background:rgba(199,125,255,.1);color:#e0b0ff;border:1px solid rgba(199,125,255,.2)}
+.tag-void{background:rgba(106,106,138,.15);color:var(--muted);border:1px solid rgba(106,106,138,.2)}
+
+/* CODE */
+.code-block{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-family:'Space Mono',monospace;font-size:.75rem;line-height:1.75;overflow-x:auto;position:relative}
+.run-btn{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--muted);border-radius:7px;padding:3px 10px;font-size:.68rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:700;transition:all .2s}
+.run-btn:hover{background:rgba(255,255,255,.12);color:var(--text)}
+.output{margin-top:8px;background:rgba(107,203,119,.05);border:1px solid rgba(107,203,119,.15);border-radius:7px;padding:8px 12px;font-family:'Space Mono',monospace;font-size:.73rem;color:#8ee898;display:none;word-break:break-all}
+.output.show{display:block}
+
+/* SYNTAX */
+.kw{color:#c792ea}.fn{color:#82aaff}.str{color:#c3e88d}.num{color:#f78c6c}.cm{color:#455a64}.op{color:#89ddff}.prop{color:#f07178}
+
+/* FULL CARD */
+.full-card{background:var(--s2);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:20px}
+.full-card h3{font-family:'Unbounded',sans-serif;font-size:.88rem;font-weight:700;margin-bottom:12px;color:var(--accent)}
+
+/* OBJ ANATOMY */
+.obj-anatomy-box{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:20px;font-family:'Space Mono',monospace;font-size:.8rem;line-height:2.1;margin-bottom:14px}
+.lbl-key{color:#ff9999;background:rgba(255,107,107,.1);border:1px dashed rgba(255,107,107,.4);border-radius:4px;padding:1px 6px}
+.lbl-val{color:#c3e88d;background:rgba(195,232,141,.08);border:1px dashed rgba(195,232,141,.4);border-radius:4px;padding:1px 6px}
+.lbl-sep{color:#89ddff;margin:0 3px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
+.legend-item{font-size:.77rem;display:flex;align-items:center;gap:8px;color:var(--muted)}
+.ldot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+
+/* BIG EXAMPLE */
+.big-example{background:var(--code-bg);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:24px}
+.big-example-title{font-family:'Unbounded',sans-serif;font-size:.78rem;font-weight:700;color:var(--obj);margin-bottom:14px}
+.big-run-btn{display:inline-flex;align-items:center;gap:8px;margin-top:14px;background:rgba(77,150,255,.15);border:1px solid rgba(77,150,255,.4);color:var(--obj);border-radius:10px;padding:8px 20px;font-size:.82rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:700;transition:all .2s}
+.big-run-btn:hover{background:rgba(77,150,255,.3)}
+.big-output{margin-top:12px;background:rgba(77,150,255,.05);border:1px solid rgba(77,150,255,.15);border-radius:10px;padding:14px 16px;font-family:'Space Mono',monospace;font-size:.74rem;color:#99c4ff;display:none;white-space:pre-wrap;line-height:1.8}
+.big-output.show{display:block}
+
+/* FOR USE CASES */
+.for-usecases{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:24px}
+.usecase-card{background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:18px;border-left:3px solid var(--for)}
+.usecase-title{font-family:'Unbounded',sans-serif;font-size:.76rem;font-weight:700;color:var(--for);margin-bottom:5px}
+.usecase-desc{color:#b0b0c8;font-size:.8rem;line-height:1.55;margin-bottom:10px}
+
+/* JS PAGE */
+.js-section{margin-bottom:32px}
+.js-section-title{font-family:'Unbounded',sans-serif;font-size:.95rem;font-weight:700;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);color:var(--js);display:flex;align-items:center;gap:8px}
+.js-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.js-card{background:var(--s2);border:1px solid var(--border);border-radius:14px;padding:18px}
+.js-card-title{font-family:'Unbounded',sans-serif;font-size:.8rem;font-weight:700;color:var(--js);margin-bottom:8px}
+.js-card-body{color:#b0b0c8;font-size:.83rem;line-height:1.7}
+.js-card-body strong{color:var(--text)}
+.script-visual{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:10px;font-family:'Space Mono',monospace;font-size:.75rem;line-height:1.9}
+.dt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;margin-top:12px}
+.dt-item{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:12px}
+.dt-name{font-family:'Space Mono',monospace;font-size:.77rem;font-weight:700;margin-bottom:3px}
+.dt-desc{color:var(--muted);font-size:.72rem;line-height:1.4}
+.dt-ex{font-family:'Space Mono',monospace;font-size:.68rem;color:#c3e88d;margin-top:3px}
+.hl-defer{color:#ffd93d}.hl-src{color:#82aaff}.hl-async{color:#ff9a3c}.hl-int{color:#c77dff}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.anim{animation:fadeUp .35s ease both}
+</style>
+</head>
+<body>
+<div class="home-bg"></div>
+
+<!-- HOME -->
+<div id="home">
+  <div class="hero-badge">JavaScript · Azərbaycan dilində · v3</div>
+  <h1 class="hero-title"><span class="t-js">JS</span><span class="t-ref">KATALOQU</span></h1>
+  <p class="hero-sub">Array · String · Number · Object · Function · For · JavaScript özü — izahlı, interaktiv</p>
+  <div class="catalog">
+    <div class="cat-card cat-js" data-page="js" style="grid-column:1/-1;display:flex;align-items:center;gap:24px;padding:20px 28px">
+      <span style="font-size:2.8rem">🟨</span>
+      <div style="flex:1">
+        <div class="cat-name" style="font-size:1.3rem">JavaScript Nədir?</div>
+        <div class="cat-desc" style="margin:4px 0 0">Script qoşma · defer/async · Internal/External · Data tiplər · var/let/const · Operatorlar</div>
+      </div>
+      <div class="cat-arrow" style="position:static;opacity:.5;font-size:1.8rem">→</div>
+    </div>
+    <div class="cat-card cat-arr" data-page="arr"><span class="cat-icon">📦</span><div class="cat-name">Array</div><div class="cat-desc">Massivlər — push, pop, map, filter, reduce və daha çoxu</div><div class="cat-count">20+ metod</div><div class="cat-arrow">→</div></div>
+    <div class="cat-card cat-str" data-page="str"><span class="cat-icon">🔤</span><div class="cat-name">String</div><div class="cat-desc">Mətn tipi — kəsmə, tapmaq, dəyişmək, böyütmək</div><div class="cat-count">12+ metod</div><div class="cat-arrow">→</div></div>
+    <div class="cat-card cat-num" data-page="num"><span class="cat-icon">🔢</span><div class="cat-name">Number</div><div class="cat-desc">Ədədlər — yuvarlama, formatlama + Math obyekti</div><div class="cat-count">11+ metod</div><div class="cat-arrow">→</div></div>
+    <div class="cat-card cat-obj" data-page="obj"><span class="cat-icon">🗂️</span><div class="cat-name">Object</div><div class="cat-desc">Açar-dəyər (key/value) — keys, spread, destrukturizasiya</div><div class="cat-count">8+ metod</div><div class="cat-arrow">→</div></div>
+    <div class="cat-card cat-fn" data-page="fn"><span class="cat-icon">⚡</span><div class="cat-name">Function</div><div class="cat-desc">Funksiya növləri — arrow, callback, rest, IIFE</div><div class="cat-count">7 növ</div><div class="cat-arrow">→</div></div>
+    <div class="cat-card cat-for" data-page="for"><span class="cat-icon">🔁</span><div class="cat-name">For Döngüləri</div><div class="cat-desc">for · for...of · for...in · while · do...while</div><div class="cat-count">6 növ</div><div class="cat-arrow">→</div></div>
+  </div>
+</div>
+
+<!-- ARRAY PAGE -->
+<div id="page-arr" class="page" style="--accent:var(--arr)">
+  <div class="page-header">
+    <button class="back-btn">← Ana Səhifə</button>
+    <div class="page-title-wrap"><span class="page-icon">📦</span><div><div class="page-title" style="color:var(--arr)">Array</div><div class="page-subtitle">Massiv metodları</div></div></div>
+  </div>
+  <div class="page-body">
+    <div class="info-banner" style="--accent:var(--arr)">
+      <h2>📦 Array (Massiv) nədir?</h2>
+      <p>Array — bir neçə dəyəri <strong>sırayla saxlayan</strong> quruluşdur. Hər elementin <strong>indeksi</strong> var — 0-dan başlayır. İçinə hər tip dəyər yerləşdirmək olar: string, number, başqa array, hətta object.</p>
+    </div>
+    <div class="full-card" style="--accent:var(--arr)">
+      <h3>Array əsasları</h3>
+      <div class="code-block">
+<span class="kw">const</span> meyveler = [<span class="str">'alma'</span>, <span class="str">'armud'</span>, <span class="str">'portağal'</span>];
+<span class="cm">//                   ↑ 0        ↑ 1          ↑ 2    ← indekslər</span>
+meyveler[<span class="num">0</span>]       <span class="cm">// → 'alma'</span>
+meyveler.<span class="fn">length</span>  <span class="cm">// → 3</span>
+meyveler[meyveler.<span class="fn">length</span><span class="op">-</span><span class="num">1</span>]  <span class="cm">// → 'portağal' (son element)</span></div>
+    </div>
+    <div class="tabs" data-page="arr">
+      <button class="tab active" data-cat="all">Hamısı</button>
+      <button class="tab" data-cat="əsas">Əsas</button>
+      <button class="tab" data-cat="axtarış">Axtarış</button>
+      <button class="tab" data-cat="dönüşüm">Dönüşüm</button>
+      <button class="tab" data-cat="yoxlama">Yoxlama</button>
+      <button class="tab" data-cat="digər">Digər</button>
+    </div>
+    <div class="cards-grid" id="arr-grid"></div>
+  </div>
+</div>
+
+<!-- STRING PAGE -->
+<div id="page-str" class="page" style="--accent:var(--str)">
+  <div class="page-header">
+    <button class="back-btn">← Ana Səhifə</button>
+    <div class="page-title-wrap"><span class="page-icon">🔤</span><div><div class="page-title" style="color:var(--str)">String</div><div class="page-subtitle">Mətn metodları</div></div></div>
+  </div>
+  <div class="page-body">
+    <div class="info-banner" style="--accent:var(--str)">
+      <h2>🔤 String nədir?</h2>
+      <p>String — <strong>mətn tipli dəyər</strong>dir. Tırnak: <code>' '</code>, <code>" "</code> və ya backtick <code>` `</code>. Backtick ilə dəyişəni mətndə işlətmək olar: <code>${dəyişən}</code>. Stringlər <strong>dəyişməzdir</strong> — metodlar həmişə yeni string qaytarır.</p>
+    </div>
+    <div class="full-card" style="--accent:var(--str)">
+      <h3>String əsasları</h3>
+      <div class="code-block">
+<span class="kw">const</span> ad = <span class="str">'Əli'</span>;
+ad.<span class="fn">length</span>   <span class="cm">// → 3</span>
+ad[<span class="num">0</span>]        <span class="cm">// → 'Ə'</span>
+<span class="str">`Salam, <span class="op">${</span>ad<span class="op">}</span>!`</span>  <span class="cm">// → 'Salam, Əli!'</span></div>
+    </div>
+    <div class="tabs" data-page="str">
+      <button class="tab active" data-cat="all">Hamısı</button>
+      <button class="tab" data-cat="axtarış">Axtarış</button>
+      <button class="tab" data-cat="dəyişmə">Dəyişmə</button>
+      <button class="tab" data-cat="kəsmə">Kəsmə</button>
+      <button class="tab" data-cat="çevirme">Çevirmə</button>
+    </div>
+    <div class="cards-grid" id="str-grid"></div>
+  </div>
+</div>
+
+<!-- NUMBER PAGE -->
+<div id="page-num" class="page" style="--accent:var(--num)">
+  <div class="page-header">
+    <button class="back-btn">← Ana Səhifə</button>
+    <div class="page-title-wrap"><span class="page-icon">🔢</span><div><div class="page-title" style="color:var(--num)">Number</div><div class="page-subtitle">Ədəd metodları + Math</div></div></div>
+  </div>
+  <div class="page-body">
+    <div class="info-banner" style="--accent:var(--num)">
+      <h2>🔢 Number nədir?</h2>
+      <p>JavaScript-də bütün ədədlər — tam da, onluq da — <strong>Number</strong> tipidir. Xüsusi dəyərlər: <code>Infinity</code>, <code>-Infinity</code>, <code>NaN</code> (Not a Number). <strong>Math</strong> obyekti riyazi əməliyyatlar üçündür.</p>
+    </div>
+    <div class="tabs" data-page="num">
+      <button class="tab active" data-cat="all">Hamısı</button>
+      <button class="tab" data-cat="number">Number metodları</button>
+      <button class="tab" data-cat="math">Math metodları</button>
+    </div>
+    <div class="cards-grid" id="num-grid"></div>
+  </div>
+</div>
+
+<!-- OBJECT PAGE -->
+<div id="page-obj" class="page" style="--accent:var(--obj)">
+  <div class="page-header">
+    <button class="back-btn">← Ana Səhifə</button>
+    <div class="page-title-wrap"><span class="page-icon">🗂️</span><div><div class="page-title" style="color:var(--obj)">Object</div><div class="page-subtitle">Açar-dəyər quruluşu</div></div></div>
+  </div>
+  <div class="page-body">
+    <div class="info-banner" style="--accent:var(--obj)">
+      <h2>🗂️ Object — Key vs Value</h2>
+      <p>Object — <strong>açar: dəyər</strong> (key: value) cütlərindən ibarət quruluşdur. Array-dən fərqli olaraq elementlərə indeks yox, <strong>ad (key)</strong> ilə müraciət olunur.</p>
+    </div>
+    <div class="full-card" style="--accent:var(--obj)">
+      <h3>🔑 Key nədir? 💎 Value nədir?</h3>
+      <div class="obj-anatomy-box">
+<span class="kw">const</span> şəxs = {
+&nbsp;&nbsp;<span class="lbl-key">ad</span><span class="lbl-sep">:</span> <span class="lbl-val">'Əli'</span>,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">← key:"ad" | value:"Əli"</span>
+&nbsp;&nbsp;<span class="lbl-key">yaş</span><span class="lbl-sep">:</span> <span class="lbl-val">25</span>,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">← key:"yaş" | value:25</span>
+&nbsp;&nbsp;<span class="lbl-key">şəhər</span><span class="lbl-sep">:</span> <span class="lbl-val">'Bakı'</span>,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">← key:"şəhər" | value:"Bakı"</span>
+&nbsp;&nbsp;<span class="lbl-key">aktiv</span><span class="lbl-sep">:</span> <span class="lbl-val">true</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">← key:"aktiv" | value:true</span>
+};</div>
+      <div class="legend">
+        <div class="legend-item"><div class="ldot" style="background:rgba(255,107,107,.5);border:1px dashed rgba(255,107,107,.8)"></div><strong style="color:#ff9999">Key (Açar)</strong> — xassənin adıdır. Hər zaman string tipindədir.</div>
+        <div class="legend-item"><div class="ldot" style="background:rgba(195,232,141,.3);border:1px dashed rgba(195,232,141,.7)"></div><strong style="color:#c3e88d">Value (Dəyər)</strong> — istənilən tip ola bilər: string, number, boolean, array, başqa object, function.</div>
+      </div>
+      <div class="code-block" style="margin-top:14px">
+<span class="cm">// Müraciət üsulları:</span>
+şəxs.<span class="prop">ad</span>         <span class="cm">// → 'Əli'  (dot notation)</span>
+şəxs[<span class="str">'yaş'</span>]     <span class="cm">// → 25    (bracket notation)</span>
+şəxs.<span class="prop">yaş</span> = <span class="num">26</span>;  <span class="cm">// dəyişdirmək</span>
+şəxs.<span class="prop">email</span> = <span class="str">'eli@mail.az'</span>;  <span class="cm">// yeni key</span>
+<span class="kw">delete</span> şəxs.<span class="prop">aktiv</span>;  <span class="cm">// silmək</span>
+<span class="str">'ad'</span> <span class="kw">in</span> şəxs     <span class="cm">// → true (var ya yox)</span></div>
+    </div>
+    <!-- BIG EXAMPLE -->
+    <div class="big-example">
+      <div class="big-example-title">🚀 BÖYÜK NÜMUNƏLİ MISAL — Array + String + Object birlikdə</div>
+      <div class="code-block">
+<span class="kw">const</span> telabeler = [
+  { <span class="prop">id</span>:<span class="num">1</span>, <span class="prop">ad</span>:<span class="str">'Əli Həsənov'</span>,    <span class="prop">bal</span>:<span class="num">85</span>, <span class="prop">aktiv</span>:<span class="kw">true</span>  },
+  { <span class="prop">id</span>:<span class="num">2</span>, <span class="prop">ad</span>:<span class="str">'Günel Əliyeva'</span>, <span class="prop">bal</span>:<span class="num">92</span>, <span class="prop">aktiv</span>:<span class="kw">true</span>  },
+  { <span class="prop">id</span>:<span class="num">3</span>, <span class="prop">ad</span>:<span class="str">'Tural Babayev'</span>, <span class="prop">bal</span>:<span class="num">60</span>, <span class="prop">aktiv</span>:<span class="kw">false</span> },
+  { <span class="prop">id</span>:<span class="num">4</span>, <span class="prop">ad</span>:<span class="str">'Nigar Quliyeva'</span>,<span class="prop">bal</span>:<span class="num">78</span>, <span class="prop">aktiv</span>:<span class="kw">true</span>  },
+];
+<span class="cm">// 1️⃣ Aktiv tələbələri tap (filter)</span>
+<span class="kw">const</span> aktivler = telabeler.<span class="fn">filter</span>(t => t.<span class="prop">aktiv</span>);
+<span class="cm">// 2️⃣ Adları böyük hərflə çıxar (map + toUpperCase)</span>
+<span class="kw">const</span> adlar = aktivler.<span class="fn">map</span>(t => t.<span class="prop">ad</span>.<span class="fn">toUpperCase</span>());
+<span class="cm">// 3️⃣ Orta balı hesabla (reduce)</span>
+<span class="kw">const</span> ortaBal = aktivler.<span class="fn">reduce</span>((t,s)=>t+s.<span class="prop">bal</span>,<span class="num">0</span>) / aktivler.<span class="fn">length</span>;
+<span class="cm">// 4️⃣ Adı 'Ə' ilə başlayanı tap (find + startsWith)</span>
+<span class="kw">const</span> tapildi = telabeler.<span class="fn">find</span>(t => t.<span class="prop">ad</span>.<span class="fn">startsWith</span>(<span class="str">'Ə'</span>));
+<span class="cm">// 5️⃣ Hər tələbəyə yeni key əlavə et — spread ilə</span>
+<span class="kw">const</span> yeni = telabeler.<span class="fn">map</span>(t => ({
+  ...t, <span class="prop">qiymet</span>: t.<span class="prop">bal</span>>=<span class="num">90</span> ? <span class="str">'Əla'</span> : t.<span class="prop">bal</span>>=<span class="num">70</span> ? <span class="str">'Yaxşı'</span> : <span class="str">'Kafi'</span>
+}));
+<span class="cm">// 6️⃣ Adları vergüllə birləşdir (join)</span>
+<span class="kw">const</span> siyahi = adlar.<span class="fn">join</span>(<span class="str">', '</span>);</div>
+      <button class="big-run-btn" id="big-run-btn">▶ Bütün nəticələri gör</button>
+      <div class="big-output" id="big-out"></div>
+    </div>
+    <div class="cards-grid" id="obj-grid"></div>
+  </div>
+</div>
+
+<!-- FUNCTION PAGE -->
+<div id="page-fn" class="page" style="--accent:var(--fn)">
+  <div class="page-header">
+    <button class="back-btn">← Ana Səhifə</button>
+    <div class="page-title-wrap"><span class="page-icon">⚡</span><div><div class="page-title" style="color:var(--fn)">Function</div><div class="page-subtitle">Funksiya növləri</div></div></div>
+  </div>
+  <div class="page-body">
+    <div class="info-banner" style="--accent:var(--fn)">
+      <h2>⚡ Function nədir?</h2>
+      <p>Funksiya — <strong>bir dəfə yazıb dəfələrlə işlədilən kod blokudur</strong>. JavaScript-də funksiyalar <em>birinci sinif obyektdir</em> — dəyişənə mənimsənilə, başqa funksiyaya verilə, funksiyadan qaytarıla bilər.</p>
+    </div>
+    <div class="cards-grid" id="fn-grid"></div>
+  </div>
+</div>
+
+<!-- FOR PAGE -->
+<div id="page-for" class="page" style="--accent:var(--for)">
+  <div class="page-header">
+    <button class="back-btn">← Ana Səhifə</button>
+    <div class="page-title-wrap"><span class="page-icon">🔁</span><div><div class="page-title" style="color:var(--for)">For Döngüləri</div><div class="page-subtitle">Hansını, harada işlət?</div></div></div>
+  </div>
+  <div class="page-body">
+    <div class="info-banner" style="--accent:var(--for)">
+      <h2>🔁 Döngü nədir?</h2>
+      <p>Döngü — eyni əməliyyatı <strong>dəfələrlə icra etmək</strong> üçündür. Hansını seçmək <em>nə üzərindən dövr etdiyindən</em> asılıdır — massivmi, obyektmi, yoxsa sadəcə sayıcımı.</p>
+    </div>
+    <div style="font-family:'Unbounded',sans-serif;font-size:.82rem;color:var(--for);margin-bottom:12px;font-weight:700">📍 Harada hansı döngüyü işlət?</div>
+    <div class="for-usecases">
+      <div class="usecase-card"><div class="usecase-title">🔢 Adi sayma / indeks lazımdır</div><div class="usecase-desc">Müəyyən sayda döngü, indeks lazımdır</div><div class="code-block" style="font-size:.71rem"><span class="kw">for</span>(<span class="kw">let</span> i=<span class="num">0</span>; i&lt;<span class="num">10</span>; i++){}</div></div>
+      <div class="usecase-card"><div class="usecase-title">📦 Array / String üzərindən keç</div><div class="usecase-desc">Hər elementə baxmaq, dəyərini işlətmək</div><div class="code-block" style="font-size:.71rem"><span class="kw">for</span>(<span class="kw">const</span> item <span class="kw">of</span> array){}</div></div>
+      <div class="usecase-card"><div class="usecase-title">🗂️ Object key-ləri üzərindən keç</div><div class="usecase-desc">Obyektin bütün açarlarını görmək</div><div class="code-block" style="font-size:.71rem"><span class="kw">for</span>(<span class="kw">const</span> key <span class="kw">in</span> object){}</div></div>
+      <div class="usecase-card"><div class="usecase-title">❓ Bilinməyən sayda döngü</div><div class="usecase-desc">Neçə dəfə döngü döyəcəyin bəlli deyil</div><div class="code-block" style="font-size:.71rem"><span class="kw">while</span>(şert){}</div></div>
+      <div class="usecase-card"><div class="usecase-title">✅ Ən azı bir dəfə işlətmək</div><div class="usecase-desc">Şərt yanlış olsa belə bir dəfə işləməlidir</div><div class="code-block" style="font-size:.71rem"><span class="kw">do</span>{} <span class="kw">while</span>(şert);</div></div>
+      <div class="usecase-card"><div class="usecase-title">🚀 Array metodları (tövsiyə!)</div><div class="usecase-desc">for əvəzinə map/filter/forEach daha oxunaqlıdır</div><div class="code-block" style="font-size:.71rem">arr.<span class="fn">forEach</span>(item=>{})</div></div>
+    </div>
+    <div class="cards-grid" id="for-grid"></div>
+  </div>
+</div>
+
+<!-- JS PAGE -->
+<div id="page-js" class="page" style="--accent:var(--js)">
+  <div class="page-header">
+    <button class="back-btn">← Ana Səhifə</button>
+    <div class="page-title-wrap"><span class="page-icon">🟨</span><div><div class="page-title" style="color:var(--js)">JavaScript</div><div class="page-subtitle">Dilin özü haqqında</div></div></div>
+  </div>
+  <div class="page-body">
+    <div class="js-section">
+      <div class="js-section-title">🟨 JavaScript nədir?</div>
+      <div class="js-card" style="border-color:rgba(247,223,30,.15)">
+        <div class="js-card-body" style="font-size:.88rem;line-height:1.8">JavaScript — vebsaytları <strong>interaktiv</strong> edən proqramlaşdırma dilidir. HTML <em>skelet</em>, CSS <em>görünüş</em>, JavaScript isə <em>davranış</em>dır. <strong>Node.js</strong> sayəsində indi server tərəfində də işləyir. <strong>Dinamik tiplənmış</strong>, <strong>prototip əsaslı</strong>, <strong>çoxparadigmalı</strong> dildir.</div>
+      </div>
+    </div>
+
+    <div class="js-section">
+      <div class="js-section-title">📎 JavaScript-i HTML-ə necə qoşmaq olar?</div>
+      <div class="js-cards">
+        <div class="js-card" style="border-color:rgba(199,125,255,.25)">
+          <div class="js-card-title" style="color:var(--fn)">1️⃣ Internal (Daxili) JS</div>
+          <div class="js-card-body">JS kodu <strong>birbaşa HTML-in içinə</strong> <code>&lt;script&gt;</code> teqi ilə yazılır. Kiçik layihələr üçün işlənir, böyük proyektdə tövsiyə edilmir.</div>
+          <div class="script-visual">
+<span class="op">&lt;</span><span class="fn">body</span><span class="op">&gt;</span>
+&nbsp;&nbsp;<span class="op">&lt;</span><span class="fn">h1</span><span class="op">&gt;</span>Salam<span class="op">&lt;/</span><span class="fn">h1</span><span class="op">&gt;</span>
+&nbsp;&nbsp;<span class="op">&lt;</span><span class="fn">script</span><span class="op">&gt;</span>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="hl-int">// JS kodu burada</span>
+&nbsp;&nbsp;<span class="op">&lt;/</span><span class="fn">script</span><span class="op">&gt;</span>
+<span class="op">&lt;/</span><span class="fn">body</span><span class="op">&gt;</span></div>
+        </div>
+        <div class="js-card" style="border-color:rgba(77,150,255,.25)">
+          <div class="js-card-title" style="color:var(--obj)">2️⃣ External (Xarici) JS</div>
+          <div class="js-card-body">JS kodu <strong>ayrı <code>.js</code> faylda</strong> saxlanılır. Tövsiyə olunan yol — kodu təmiz saxlayır, bir faylı çox HTML-də işlətmək olur.</div>
+          <div class="script-visual">
+<span class="cm">&lt;!-- head-də --&gt;</span>
+<span class="op">&lt;</span><span class="fn">script</span> <span class="hl-src">src="main.js"</span> <span class="hl-defer">defer</span><span class="op">&gt;&lt;/</span><span class="fn">script</span><span class="op">&gt;</span></div>
+        </div>
+        <div class="js-card" style="grid-column:1/-1;border-color:rgba(255,217,61,.25)">
+          <div class="js-card-title">3️⃣ defer vs async — Fərq nədir?</div>
+          <div class="js-card-body" style="margin-bottom:12px">Script <code>&lt;head&gt;</code>-də olduqda brauzer HTML-i yükləməyi dayandırıb JS-i oxuyur — bu problemdir. <code>defer</code> və <code>async</code> bunu həll edir:</div>
+          <div class="script-visual">
+<span class="cm">&lt;!-- ❌ Pis: HTML-i bloklar --&gt;</span>
+<span class="op">&lt;</span><span class="fn">script</span> <span class="hl-src">src="app.js"</span><span class="op">&gt;&lt;/</span><span class="fn">script</span><span class="op">&gt;</span>
+
+<span class="cm">&lt;!-- ✅ defer: HTML tam yüklənəndən SONRA işlər --&gt;</span>
+<span class="op">&lt;</span><span class="fn">script</span> <span class="hl-src">src="app.js"</span> <span class="hl-defer">defer</span><span class="op">&gt;&lt;/</span><span class="fn">script</span><span class="op">&gt;</span>
+
+<span class="cm">&lt;!-- ⚡ async: yüklənən kimi dərhal işlər, sıra gözləmir --&gt;</span>
+<span class="op">&lt;</span><span class="fn">script</span> <span class="hl-src">src="analytics.js"</span> <span class="hl-async">async</span><span class="op">&gt;&lt;/</span><span class="fn">script</span><span class="op">&gt;</span></div>
+          <div class="two-col">
+            <div style="background:var(--code-bg);border:1px solid rgba(255,217,61,.15);border-radius:10px;padding:14px">
+              <div style="color:#ffd93d;font-weight:700;font-size:.78rem;margin-bottom:6px">⏳ defer</div>
+              <div style="color:#b0b0c8;font-size:.79rem;line-height:1.6">HTML tam bitdikdən <em>sonra</em> icra olunur. Sırasını qoruyur. DOM-a müraciət edən skriptlər üçün <strong>ideal</strong>.</div>
+            </div>
+            <div style="background:var(--code-bg);border:1px solid rgba(255,154,60,.15);border-radius:10px;padding:14px">
+              <div style="color:#ff9a3c;font-weight:700;font-size:.78rem;margin-bottom:6px">⚡ async</div>
+              <div style="color:#b0b0c8;font-size:.79rem;line-height:1.6">Yüklənib bitən kimi <em>dərhal</em> işlər. Sıra gözləmir. DOM-a müraciəti olmayan <strong>müstəqil skriptlər</strong> üçün — Analytics kimi.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="js-section">
+      <div class="js-section-title">🏷️ Data Tiplər</div>
+      <div class="js-card" style="margin-bottom:12px;border-color:rgba(247,223,30,.12)">
+        <div class="js-card-body">JavaScript-də <strong>8 əsas tip</strong> var. <code>typeof</code> operatoru tipi müəyyən edir.</div>
+      </div>
+      <div class="dt-grid">
+        <div class="dt-item"><div class="dt-name" style="color:#ffd93d">string</div><div class="dt-desc">Mətn tipi</div><div class="dt-ex">"salam", 'hi'</div></div>
+        <div class="dt-item"><div class="dt-name" style="color:#f78c6c">number</div><div class="dt-desc">Ədəd tipi</div><div class="dt-ex">42, 3.14, NaN</div></div>
+        <div class="dt-item"><div class="dt-name" style="color:#c3e88d">boolean</div><div class="dt-desc">Doğru/Yanlış</div><div class="dt-ex">true, false</div></div>
+        <div class="dt-item"><div class="dt-name" style="color:#82aaff">undefined</div><div class="dt-desc">Dəyər yoxdur</div><div class="dt-ex">let x; → undefined</div></div>
+        <div class="dt-item"><div class="dt-name" style="color:#ff9a3c">null</div><div class="dt-desc">Qəsdən boş</div><div class="dt-ex">let x = null;</div></div>
+        <div class="dt-item"><div class="dt-name" style="color:#c77dff">object</div><div class="dt-desc">Referans tip</div><div class="dt-ex">{ad:"Əli"}, [1,2]</div></div>
+        <div class="dt-item"><div class="dt-name" style="color:#ff6b6b">symbol</div><div class="dt-desc">Unikal dəyər</div><div class="dt-ex">Symbol('id')</div></div>
+        <div class="dt-item"><div class="dt-name" style="color:#6bcb77">bigint</div><div class="dt-desc">Böyük ədəd</div><div class="dt-ex">9007199254740991n</div></div>
+      </div>
+      <div class="code-block" style="margin-top:12px">
+<span class="kw">typeof</span> <span class="str">'salam'</span>      <span class="cm">// → 'string'</span>
+<span class="kw">typeof</span> <span class="num">42</span>          <span class="cm">// → 'number'</span>
+<span class="kw">typeof</span> <span class="kw">true</span>        <span class="cm">// → 'boolean'</span>
+<span class="kw">typeof</span> <span class="kw">null</span>        <span class="cm">// → 'object' ⚠️ (tarixi səhv!)</span>
+<span class="kw">typeof</span> []          <span class="cm">// → 'object' (array-lər də object sayılır)</span>
+Array.<span class="fn">isArray</span>([]) <span class="cm">// → true (array-i belə yoxla)</span></div>
+    </div>
+
+    <div class="js-section">
+      <div class="js-section-title">📦 var · let · const</div>
+      <div class="js-cards">
+        <div class="js-card" style="border-color:rgba(255,107,107,.2)">
+          <div class="js-card-title" style="color:#ff9999">⚠️ var — İstifadə etmə!</div>
+          <div class="js-card-body">Funksiya scope-u var. Hoisting edir — elanından əvvəl <code>undefined</code> kimi mövcuddur. Gözlənilməz davranışlara yol açır.</div>
+          <div class="script-visual"><span class="kw">var</span> ad = <span class="str">'Əli'</span>;  <span class="cm">// ❌ köhnə</span></div>
+        </div>
+        <div class="js-card" style="border-color:rgba(107,203,119,.2)">
+          <div class="js-card-title" style="color:#8ee898">✅ let — Dəyişən dəyər</div>
+          <div class="js-card-body">Blok scope-u var. Dəyəri sonradan <strong>dəyişdirmək olar</strong>. Sayaç, döngü dəyişənləri üçün.</div>
+          <div class="script-visual"><span class="kw">let</span> say = <span class="num">0</span>;
+say = <span class="num">5</span>; <span class="cm">// ✅ olar</span></div>
+        </div>
+        <div class="js-card" style="border-color:rgba(255,217,61,.2)">
+          <div class="js-card-title" style="color:#ffd93d">🔒 const — Sabit dəyər</div>
+          <div class="js-card-body">Yenidən mənimsənilə bilməz. Lakin object/array <strong>içindəki dəyərlər</strong> dəyişdirilə bilər. Default olaraq <code>const</code> işlət.</div>
+          <div class="script-visual"><span class="kw">const</span> PI = <span class="num">3.14</span>;
+<span class="cm">// PI = 3.15 → ❌ Xəta!</span>
+<span class="kw">const</span> arr = [<span class="num">1</span>,<span class="num">2</span>];
+arr.<span class="fn">push</span>(<span class="num">3</span>); <span class="cm">// ✅ olar</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="js-section">
+      <div class="js-section-title">⚙️ Vacib Operatorlar</div>
+      <div class="js-cards">
+        <div class="js-card">
+          <div class="js-card-title">== vs === (Bərabərlik)</div>
+          <div class="js-card-body"><code>==</code> tipi çevirərək müqayisə edir — <strong>istifadə etmə!</strong><br><code>===</code> tip VƏ dəyər eyni olmalıdır — həmişə bunu işlət.</div>
+          <div class="script-visual"><span class="num">1</span> <span class="op">==</span> <span class="str">'1'</span>   <span class="cm">// → true  ⚠️</span>
+<span class="num">1</span> <span class="op">===</span> <span class="str">'1'</span>  <span class="cm">// → false ✅</span></div>
+        </div>
+        <div class="js-card">
+          <div class="js-card-title">Üçlü Operator (Ternary)</div>
+          <div class="js-card-body"><code>şərt ? doğrusa : yanlışsa</code> — if/else-nin qısa formasıdır.</div>
+          <div class="script-visual"><span class="kw">const</span> q = bal>=<span class="num">90</span> ? <span class="str">'Əla'</span> : bal>=<span class="num">60</span> ? <span class="str">'Yaxşı'</span> : <span class="str">'Kafi'</span>;</div>
+        </div>
+        <div class="js-card">
+          <div class="js-card-title">Nullish Coalescing ??</div>
+          <div class="js-card-body"><code>??</code> dəyər <code>null</code> ya <code>undefined</code> olduqda alternativ verir. <code>0</code>, <code>""</code>, <code>false</code>-u keçərli sayır.</div>
+          <div class="script-visual"><span class="kw">const</span> ad = <span class="kw">null</span> <span class="op">??</span> <span class="str">'Qonaq'</span>; <span class="cm">// → 'Qonaq'</span>
+<span class="kw">const</span> x = <span class="num">0</span> <span class="op">??</span> <span class="num">10</span>; <span class="cm">// → 0</span></div>
+        </div>
+        <div class="js-card">
+          <div class="js-card-title">Optional Chaining ?.</div>
+          <div class="js-card-body">Dərin xassəyə müraciətdə, aralıqdakı <code>null/undefined</code> olsa xəta atmaq əvəzinə <code>undefined</code> qaytarır.</div>
+          <div class="script-visual">istifadeci?.<span class="prop">profil</span>?.<span class="prop">ad</span>  <span class="cm">// → 'Əli' ya undefined</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="js-section">
+      <div class="js-section-title">✅ Truthy / Falsy</div>
+      <div class="js-card">
+        <div class="js-card-body" style="margin-bottom:12px">Hər dəyər boolean kontekstdə <strong style="color:#8ee898">truthy</strong> (doğru) ya <strong style="color:#ff9999">falsy</strong> (yanlış) hesab olunur.</div>
+        <div class="two-col">
+          <div style="background:rgba(255,107,107,.05);border:1px solid rgba(255,107,107,.2);border-radius:10px;padding:14px">
+            <div style="color:#ff9999;font-weight:700;font-size:.78rem;margin-bottom:8px">❌ FALSY — Yalnız 6 dəyər</div>
+            <div class="script-visual" style="background:transparent;border:none;padding:0">
+<span class="kw">false</span> · <span class="num">0</span> · <span class="str">""</span> · <span class="kw">null</span> · <span class="kw">undefined</span> · <span class="num">NaN</span></div>
+          </div>
+          <div style="background:rgba(107,203,119,.05);border:1px solid rgba(107,203,119,.2);border-radius:10px;padding:14px">
+            <div style="color:#8ee898;font-weight:700;font-size:.78rem;margin-bottom:8px">✅ TRUTHY — Qalan hər şey</div>
+            <div class="script-visual" style="background:transparent;border:none;padding:0">
+<span class="kw">true</span> · <span class="num">1</span> · <span class="str">"salam"</span> · [] · {}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+
+// ── DATA ──────────────────────────────────────────
+
+const DATA = {
+arr: [
+  {cat:'əsas',name:'push()',sig:'array.push(el1,...)',tag:'tag-mut',tagL:'Dəyişdirir',desc:'Massivin <strong>sonuna</strong> element əlavə edir. Yeni uzunluğu qaytarır.',code:`<span class="kw">const</span> a = [<span class="str">'alma'</span>,<span class="str">'armud'</span>];\na.<span class="fn">push</span>(<span class="str">'kivi'</span>);\n<span class="cm">// → ['alma','armud','kivi']</span>`,run:()=>{const a=['alma','armud'];a.push('kivi');return JSON.stringify(a)}},
+  {cat:'əsas',name:'pop()',sig:'array.pop()',tag:'tag-mut',tagL:'Dəyişdirir',desc:'Massivin <strong>sonundan</strong> elementi silir, həmin elementi qaytarır.',code:`<span class="kw">const</span> a = [<span class="str">'alma'</span>,<span class="str">'armud'</span>,<span class="str">'kivi'</span>];\n<span class="kw">const</span> s = a.<span class="fn">pop</span>();\n<span class="cm">// s → 'kivi' | a → ['alma','armud']</span>`,run:()=>{const a=['alma','armud','kivi'];const s=a.pop();return`Silindi:"${s}" | Massiv:${JSON.stringify(a)}`}},
+  {cat:'əsas',name:'shift()',sig:'array.shift()',tag:'tag-mut',tagL:'Dəyişdirir',desc:'Massivin <strong>əvvəlindən</strong> elementi silir.',code:`[<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>].<span class="fn">shift</span>()\n<span class="cm">// → 1 silindi, massiv [2,3]</span>`,run:()=>{const a=[1,2,3];const b=a.shift();return`Silindi:${b} | Massiv:${JSON.stringify(a)}`}},
+  {cat:'əsas',name:'unshift()',sig:'array.unshift(el1,...)',tag:'tag-mut',tagL:'Dəyişdirir',desc:'Massivin <strong>əvvəlinə</strong> element əlavə edir.',code:`<span class="kw">const</span> a = [<span class="num">3</span>,<span class="num">4</span>];\na.<span class="fn">unshift</span>(<span class="num">1</span>,<span class="num">2</span>);\n<span class="cm">// → [1,2,3,4]</span>`,run:()=>{const a=[3,4];a.unshift(1,2);return JSON.stringify(a)}},
+  {cat:'əsas',name:'splice()',sig:'array.splice(start,del,...)',tag:'tag-mut',tagL:'Dəyişdirir',desc:'Müəyyən mövqedən element <strong>silir</strong> və/və ya <strong>əlavə edir</strong>.',code:`<span class="kw">const</span> a = [<span class="str">'a'</span>,<span class="str">'b'</span>,<span class="str">'c'</span>,<span class="str">'d'</span>];\na.<span class="fn">splice</span>(<span class="num">1</span>,<span class="num">2</span>,<span class="str">'X'</span>);\n<span class="cm">// → ['a','X','d']</span>`,run:()=>{const a=['a','b','c','d'];a.splice(1,2,'X');return JSON.stringify(a)}},
+  {cat:'əsas',name:'slice()',sig:'array.slice(start,end)',tag:'tag-new',tagL:'Yeni Massiv',desc:'Massivin bir <strong>hissəsini kopyalayır</strong>. Orijinal dəyişmir.',code:`[<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>,<span class="num">5</span>].<span class="fn">slice</span>(<span class="num">1</span>,<span class="num">4</span>) <span class="cm">// → [2,3,4]</span>\n[<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>,<span class="num">5</span>].<span class="fn">slice</span>(<span class="op">-</span><span class="num">2</span>)  <span class="cm">// → [4,5]</span>`,run:()=>{const a=[1,2,3,4,5];return`slice(1,4):${JSON.stringify(a.slice(1,4))} | slice(-2):${JSON.stringify(a.slice(-2))}`}},
+  {cat:'əsas',name:'concat()',sig:'array.concat(arr2,...)',tag:'tag-new',tagL:'Yeni Massiv',desc:'İki və daha çox massivi <strong>birləşdirir</strong>.',code:`[<span class="num">1</span>,<span class="num">2</span>].<span class="fn">concat</span>([<span class="num">3</span>,<span class="num">4</span>],[<span class="num">5</span>])\n<span class="cm">// → [1,2,3,4,5]</span>`,run:()=>JSON.stringify([1,2].concat([3,4],[5]))},
+  {cat:'axtarış',name:'indexOf()',sig:'array.indexOf(value)',tag:'tag-num',tagL:'İndeks',desc:'Elementin <strong>ilk tapılan indeksini</strong> qaytarır. Tapılmasa <code>-1</code>.',code:`[<span class="str">'a'</span>,<span class="str">'b'</span>,<span class="str">'c'</span>].<span class="fn">indexOf</span>(<span class="str">'b'</span>)  <span class="cm">// → 1</span>\n[<span class="str">'a'</span>,<span class="str">'b'</span>,<span class="str">'c'</span>].<span class="fn">indexOf</span>(<span class="str">'z'</span>)  <span class="cm">// → -1</span>`,run:()=>`'b':${['a','b','c'].indexOf('b')} | 'z':${['a','b','c'].indexOf('z')}`},
+  {cat:'axtarış',name:'find()',sig:'array.find(fn)',tag:'tag-str',tagL:'Element',desc:'Şərtə uyğun <strong>ilk elementi</strong> qaytarır. Tapılmasa <code>undefined</code>.',code:`[<span class="num">5</span>,<span class="num">12</span>,<span class="num">8</span>].<span class="fn">find</span>(n => n > <span class="num">10</span>)\n<span class="cm">// → 12</span>`,run:()=>[5,12,8].find(n=>n>10)},
+  {cat:'axtarış',name:'findIndex()',sig:'array.findIndex(fn)',tag:'tag-num',tagL:'İndeks',desc:'Şərtə uyğun ilk elementin <strong>indeksini</strong> qaytarır.',code:`[<span class="num">5</span>,<span class="num">12</span>,<span class="num">8</span>].<span class="fn">findIndex</span>(n => n > <span class="num">10</span>)\n<span class="cm">// → 1</span>`,run:()=>[5,12,8].findIndex(n=>n>10)},
+  {cat:'axtarış',name:'includes()',sig:'array.includes(value)',tag:'tag-bool',tagL:'Boolean',desc:'Elementin massivdə <strong>olub-olmadığını</strong> yoxlayır.',code:`[<span class="str">'alma'</span>,<span class="str">'armud'</span>].<span class="fn">includes</span>(<span class="str">'alma'</span>) <span class="cm">// → true</span>`,run:()=>`'alma':${['alma','armud'].includes('alma')} | 'kivi':${['alma','armud'].includes('kivi')}`},
+  {cat:'axtarış',name:'filter()',sig:'array.filter(fn)',tag:'tag-new',tagL:'Yeni Massiv',desc:'Şərtə uyğun <strong>bütün elementləri</strong> yeni massivdə qaytarır.',code:`[<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>,<span class="num">5</span>,<span class="num">6</span>].<span class="fn">filter</span>(n => n%<span class="num">2</span>===<span class="num">0</span>)\n<span class="cm">// → [2,4,6]</span>`,run:()=>JSON.stringify([1,2,3,4,5,6].filter(n=>n%2===0))},
+  {cat:'dönüşüm',name:'map()',sig:'array.map(fn)',tag:'tag-new',tagL:'Yeni Massiv',desc:'Hər elementə funksiya tətbiq edib <strong>yeni massiv</strong> yaradır.',code:`[<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>].<span class="fn">map</span>(n => n * <span class="num">2</span>)\n<span class="cm">// → [2,4,6]</span>`,run:()=>JSON.stringify([1,2,3].map(n=>n*2))},
+  {cat:'dönüşüm',name:'reduce()',sig:'array.reduce(fn,init)',tag:'tag-str',tagL:'Tək Dəyər',desc:'Massivi <strong>bir dəyərə</strong> endirir. <code>topl</code> — yığılan, <code>n</code> — cari element.',code:`[<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>].<span class="fn">reduce</span>((topl,n)=>topl+n, <span class="num">0</span>)\n<span class="cm">// → 10</span>`,run:()=>[1,2,3,4].reduce((a,n)=>a+n,0)},
+  {cat:'dönüşüm',name:'flat()',sig:'array.flat(depth)',tag:'tag-new',tagL:'Yeni Massiv',desc:'İç-içə massivləri <strong>düzləşdirir</strong>.',code:`[<span class="num">1</span>,[<span class="num">2</span>,[<span class="num">3</span>]],<span class="num">4</span>].<span class="fn">flat</span>(<span class="num">2</span>)\n<span class="cm">// → [1,2,3,4]</span>`,run:()=>JSON.stringify([1,[2,[3]],4].flat(2))},
+  {cat:'dönüşüm',name:'sort()',sig:'array.sort((a,b)=>a-b)',tag:'tag-mut',tagL:'Dəyişdirir',desc:'Massivi <strong>sıralayır</strong>. Ədədlər üçün mütləq müqayisə funksiyası ver!',code:`[<span class="num">10</span>,<span class="num">2</span>,<span class="num">5</span>,<span class="num">1</span>].<span class="fn">sort</span>((a,b)=>a-b)\n<span class="cm">// → [1,2,5,10]</span>`,run:()=>JSON.stringify([10,2,5,1].sort((a,b)=>a-b))},
+  {cat:'dönüşüm',name:'reverse()',sig:'array.reverse()',tag:'tag-mut',tagL:'Dəyişdirir',desc:'Massivin sırasını <strong>tərsinə çevirir</strong>.',code:`[<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>].<span class="fn">reverse</span>()\n<span class="cm">// → [3,2,1]</span>`,run:()=>JSON.stringify([1,2,3].reverse())},
+  {cat:'yoxlama',name:'every()',sig:'array.every(fn)',tag:'tag-bool',tagL:'Boolean',desc:'<strong>Bütün</strong> elementlər şərti ödəyirsə <code>true</code>.',code:`[<span class="num">2</span>,<span class="num">4</span>,<span class="num">6</span>].<span class="fn">every</span>(n=>n%<span class="num">2</span>===<span class="num">0</span>) <span class="cm">// → true</span>\n[<span class="num">2</span>,<span class="num">3</span>,<span class="num">6</span>].<span class="fn">every</span>(n=>n%<span class="num">2</span>===<span class="num">0</span>) <span class="cm">// → false</span>`,run:()=>`[2,4,6]:${[2,4,6].every(n=>n%2===0)} | [2,3,6]:${[2,3,6].every(n=>n%2===0)}`},
+  {cat:'yoxlama',name:'some()',sig:'array.some(fn)',tag:'tag-bool',tagL:'Boolean',desc:'<strong>Ən azı biri</strong> şərtə uyğunsa <code>true</code>.',code:`[<span class="num">1</span>,<span class="num">3</span>,<span class="num">4</span>].<span class="fn">some</span>(n=>n%<span class="num">2</span>===<span class="num">0</span>)\n<span class="cm">// → true  (4 cütdür)</span>`,run:()=>[1,3,4].some(n=>n%2===0)},
+  {cat:'digər',name:'forEach()',sig:'array.forEach(fn)',tag:'tag-void',tagL:'undefined',desc:'Hər element üçün funksiya icra edir. <strong>Heç nə qaytarmır</strong>.',code:`[<span class="str">'alma'</span>,<span class="str">'armud'</span>].<span class="fn">forEach</span>((m,i) => {\n  <span class="cm">// i→indeks, m→element</span>\n});`,run:()=>{let r='';['alma','armud'].forEach((m,i)=>{r+=`${i}:${m} `});return r.trim()}},
+  {cat:'digər',name:'join()',sig:'array.join(separator)',tag:'tag-str',tagL:'String',desc:'Massivi <strong>stringə çevirir</strong>.',code:`[<span class="str">'a'</span>,<span class="str">'b'</span>,<span class="str">'c'</span>].<span class="fn">join</span>(<span class="str">'-'</span>)  <span class="cm">// → 'a-b-c'</span>`,run:()=>`"${['a','b','c'].join('-')}"`},
+  {cat:'digər',name:'Array.from()',sig:'Array.from(iterable)',tag:'tag-new',tagL:'Massiv',desc:'String, Set-dən <strong>massiv yaradır</strong>.',code:`Array.<span class="fn">from</span>(<span class="str">'salam'</span>)\n<span class="cm">// → ['s','a','l','a','m']</span>`,run:()=>JSON.stringify(Array.from('salam'))},
+  {cat:'digər',name:'fill()',sig:'array.fill(val,start,end)',tag:'tag-mut',tagL:'Dəyişdirir',desc:'Hissəni <strong>eyni dəyərlə doldurur</strong>.',code:`<span class="kw">new</span> Array(<span class="num">5</span>).<span class="fn">fill</span>(<span class="num">0</span>)\n<span class="cm">// → [0,0,0,0,0]</span>`,run:()=>JSON.stringify(new Array(5).fill(0))},
+],
+str: [
+  {cat:'axtarış',name:'indexOf()',sig:'str.indexOf(search)',tag:'tag-num',tagL:'İndeks',desc:'Alt-sətrin <strong>ilk tapılan mövqeyini</strong> qaytarır. Tapılmasa <code>-1</code>.',code:`<span class="str">'salam dünya'</span>.<span class="fn">indexOf</span>(<span class="str">'dünya'</span>) <span class="cm">// → 6</span>`,run:()=>'salam dünya'.indexOf('dünya')},
+  {cat:'axtarış',name:'includes()',sig:'str.includes(search)',tag:'tag-bool',tagL:'Boolean',desc:'Mətndə alt-sətrin <strong>olub-olmadığını</strong> yoxlayır.',code:`<span class="str">'JS maraqlıdır'</span>.<span class="fn">includes</span>(<span class="str">'maraqlı'</span>) <span class="cm">// → true</span>`,run:()=>'JavaScript maraqlıdır'.includes('maraqlı')},
+  {cat:'axtarış',name:'startsWith()',sig:'str.startsWith(str)',tag:'tag-bool',tagL:'Boolean',desc:'Müəyyən simvolla <strong>başlayıb-başlamadığını</strong> yoxlayır.',code:`<span class="str">'Salam Əli'</span>.<span class="fn">startsWith</span>(<span class="str">'Salam'</span>) <span class="cm">// → true</span>`,run:()=>`startsWith('Salam'):${'Salam Əli'.startsWith('Salam')}`},
+  {cat:'axtarış',name:'endsWith()',sig:'str.endsWith(str)',tag:'tag-bool',tagL:'Boolean',desc:'Müəyyən simvolla <strong>bitib-bitmədiyini</strong> yoxlayır.',code:`<span class="str">'app.js'</span>.<span class="fn">endsWith</span>(<span class="str">'.js'</span>) <span class="cm">// → true</span>`,run:()=>`'.js':${'app.js'.endsWith('.js')} | '.css':${'app.js'.endsWith('.css')}`},
+  {cat:'dəyişmə',name:'replace()',sig:'str.replace(old,new)',tag:'tag-str',tagL:'Yeni String',desc:'<strong>İlk tapılanı</strong> dəyişdirir. Hamısı üçün <code>replaceAll()</code>.',code:`<span class="str">'alma alma'</span>.<span class="fn">replace</span>(<span class="str">'alma'</span>,<span class="str">'kivi'</span>)    <span class="cm">// 'kivi alma'</span>\n<span class="str">'alma alma'</span>.<span class="fn">replaceAll</span>(<span class="str">'alma'</span>,<span class="str">'kivi'</span>) <span class="cm">// 'kivi kivi'</span>`,run:()=>`replace:"${'alma alma'.replace('alma','kivi')}" | replaceAll:"${'alma alma'.replaceAll('alma','kivi')}"`},
+  {cat:'dəyişmə',name:'trim()',sig:'str.trim()',tag:'tag-str',tagL:'Yeni String',desc:'Əvvəl və sondakı <strong>boşluqları silir</strong>.',code:`<span class="str">'  salam  '</span>.<span class="fn">trim</span>()  <span class="cm">// → 'salam'</span>`,run:()=>`"${'  salam  '.trim()}"`},
+  {cat:'dəyişmə',name:'padStart()/padEnd()',sig:'str.padStart(len,char)',tag:'tag-str',tagL:'Yeni String',desc:'Sətri müəyyən <strong>uzunluğa çatdırır</strong>.',code:`<span class="str">'5'</span>.<span class="fn">padStart</span>(<span class="num">3</span>,<span class="str">'0'</span>)  <span class="cm">// → '005'</span>`,run:()=>'5'.padStart(3,'0')},
+  {cat:'kəsmə',name:'slice()',sig:'str.slice(start,end)',tag:'tag-str',tagL:'Yeni String',desc:'Sətrin <strong>bir hissəsini</strong> qaytarır.',code:`<span class="str">'JavaScript'</span>.<span class="fn">slice</span>(<span class="num">0</span>,<span class="num">4</span>) <span class="cm">// → 'Java'</span>\n<span class="str">'JavaScript'</span>.<span class="fn">slice</span>(<span class="num">4</span>)   <span class="cm">// → 'Script'</span>`,run:()=>`"${'JavaScript'.slice(0,4)}" | "${'JavaScript'.slice(4)}"`},
+  {cat:'kəsmə',name:'split()',sig:'str.split(separator)',tag:'tag-new',tagL:'Array',desc:'Sətri <strong>massivə çevirir</strong>.',code:`<span class="str">'alma,armud,kivi'</span>.<span class="fn">split</span>(<span class="str">','</span>)\n<span class="cm">// → ['alma','armud','kivi']</span>`,run:()=>JSON.stringify('alma,armud,kivi'.split(','))},
+  {cat:'çevirme',name:'toUpperCase()/toLowerCase()',sig:'str.toUpperCase()',tag:'tag-str',tagL:'Yeni String',desc:'<strong>Böyük</strong> / <strong>kiçik</strong> hərflərə çevirir.',code:`<span class="str">'salam'</span>.<span class="fn">toUpperCase</span>() <span class="cm">// → 'SALAM'</span>`,run:()=>`${'salam'.toUpperCase()} | ${'DÜNYA'.toLowerCase()}`},
+  {cat:'çevirme',name:'repeat()',sig:'str.repeat(count)',tag:'tag-str',tagL:'Yeni String',desc:'Sətri <strong>n dəfə təkrarlayır</strong>.',code:`<span class="str">'ha'</span>.<span class="fn">repeat</span>(<span class="num">3</span>)  <span class="cm">// → 'hahaha'</span>`,run:()=>'ha'.repeat(3)},
+  {cat:'çevirme',name:'charAt()',sig:'str.charAt(index)',tag:'tag-str',tagL:'Simvol',desc:'Müəyyən indeksdəki <strong>simvolu</strong> qaytarır.',code:`<span class="str">'salam'</span>.<span class="fn">charAt</span>(<span class="num">0</span>)  <span class="cm">// → 's'</span>`,run:()=>'salam'.charAt(0)},
+],
+num: [
+  {cat:'number',name:'toFixed()',sig:'num.toFixed(digits)',tag:'tag-str',tagL:'String',desc:'<strong>Müəyyən onluq rəqəm sayına</strong> yuvarlayır.',code:`(<span class="num">3.14159</span>).<span class="fn">toFixed</span>(<span class="num">2</span>)  <span class="cm">// → '3.14'</span>`,run:()=>(3.14159).toFixed(2)},
+  {cat:'number',name:'toString()',sig:'num.toString(base)',tag:'tag-str',tagL:'String',desc:'Ədədi <strong>stringə</strong> çevirir.',code:`(<span class="num">255</span>).<span class="fn">toString</span>(<span class="num">16</span>)  <span class="cm">// → 'ff'</span>\n(<span class="num">255</span>).<span class="fn">toString</span>(<span class="num">2</span>)   <span class="cm">// → '11111111'</span>`,run:()=>`hex:${(255).toString(16)} | bin:${(255).toString(2)}`},
+  {cat:'number',name:'parseInt()',sig:'parseInt(str,radix)',tag:'tag-num',tagL:'Integer',desc:'Stringi <strong>tam ədədə</strong> çevirir.',code:`<span class="fn">parseInt</span>(<span class="str">'42px'</span>)    <span class="cm">// → 42</span>\n<span class="fn">parseInt</span>(<span class="str">'ff'</span>,<span class="num">16</span>) <span class="cm">// → 255</span>`,run:()=>`'42px':${parseInt('42px')} | 'ff'(16):${parseInt('ff',16)}`},
+  {cat:'number',name:'parseFloat()',sig:'parseFloat(str)',tag:'tag-num',tagL:'Float',desc:'Stringi <strong>onluq ədədə</strong> çevirir.',code:`<span class="fn">parseFloat</span>(<span class="str">'3.14abc'</span>)  <span class="cm">// → 3.14</span>`,run:()=>parseFloat('3.14abc')},
+  {cat:'number',name:'isNaN()',sig:'Number.isNaN(value)',tag:'tag-bool',tagL:'Boolean',desc:'Dəyərin <strong>NaN</strong> olub-olmadığını yoxlayır.',code:`<span class="fn">isNaN</span>(<span class="str">'salam'</span>)     <span class="cm">// → true</span>\nNumber.<span class="fn">isNaN</span>(<span class="num">NaN</span>) <span class="cm">// → true</span>`,run:()=>`isNaN('salam'):${isNaN('salam')} | Number.isNaN(NaN):${Number.isNaN(NaN)}`},
+  {cat:'math',name:'Math.round()',sig:'Math.round(num)',tag:'tag-num',tagL:'Integer',desc:'Ən yaxın tam ədədə <strong>yuvarlayır</strong>.',code:`Math.<span class="fn">round</span>(<span class="num">4.5</span>)  <span class="cm">// → 5</span>\nMath.<span class="fn">round</span>(<span class="num">4.4</span>)  <span class="cm">// → 4</span>`,run:()=>`4.5→${Math.round(4.5)} | 4.4→${Math.round(4.4)}`},
+  {cat:'math',name:'Math.floor()/ceil()',sig:'Math.floor(num)',tag:'tag-num',tagL:'Integer',desc:'<code>floor</code>→<strong>aşağı</strong>, <code>ceil</code>→<strong>yuxarı</strong> yuvarlayır.',code:`Math.<span class="fn">floor</span>(<span class="num">4.9</span>)  <span class="cm">// → 4</span>\nMath.<span class="fn">ceil</span>(<span class="num">4.1</span>)   <span class="cm">// → 5</span>`,run:()=>`floor(4.9):${Math.floor(4.9)} | ceil(4.1):${Math.ceil(4.1)}`},
+  {cat:'math',name:'Math.abs()',sig:'Math.abs(num)',tag:'tag-num',tagL:'Ədəd',desc:'<strong>Mütləq qiyməti</strong> qaytarır.',code:`Math.<span class="fn">abs</span>(<span class="op">-</span><span class="num">5</span>)  <span class="cm">// → 5</span>`,run:()=>Math.abs(-5)},
+  {cat:'math',name:'Math.max()/min()',sig:'Math.max(a,b,...)',tag:'tag-num',tagL:'Ədəd',desc:'<strong>Ən böyük</strong> / <strong>ən kiçik</strong> dəyəri tapır.',code:`Math.<span class="fn">max</span>(<span class="num">3</span>,<span class="num">7</span>,<span class="num">1</span>,<span class="num">9</span>)  <span class="cm">// → 9</span>`,run:()=>`max:${Math.max(3,7,1,9)} | min:${Math.min(3,7,1,9)}`},
+  {cat:'math',name:'Math.random()',sig:'Math.random()',tag:'tag-num',tagL:'0-1',desc:'<strong>0-1 arasında</strong> təsadüfi ədəd qaytarır.',code:`Math.<span class="fn">random</span>()  <span class="cm">// → 0.7239...</span>\nMath.<span class="fn">floor</span>(Math.<span class="fn">random</span>()*<span class="num">10</span>)+<span class="num">1</span>  <span class="cm">// 1-10</span>`,run:()=>`random:${Math.random().toFixed(4)} | 1-10:${Math.floor(Math.random()*10)+1}`},
+  {cat:'math',name:'Math.pow()/sqrt()',sig:'Math.pow(base,exp)',tag:'tag-num',tagL:'Ədəd',desc:'<strong>Qüvvəyə yüksəltmə</strong> və <strong>kvadrat kök</strong>.',code:`Math.<span class="fn">pow</span>(<span class="num">2</span>,<span class="num">10</span>)  <span class="cm">// → 1024</span>\nMath.<span class="fn">sqrt</span>(<span class="num">16</span>)  <span class="cm">// → 4</span>`,run:()=>`pow(2,10):${Math.pow(2,10)} | sqrt(16):${Math.sqrt(16)}`},
+],
+obj: [
+  {cat:'all',name:'Object.keys()',sig:'Object.keys(obj)',tag:'tag-new',tagL:'Array',desc:'Bütün <strong>açarları (key)</strong> massiv kimi qaytarır.',code:`Object.<span class="fn">keys</span>({<span class="prop">a</span>:<span class="num">1</span>,<span class="prop">b</span>:<span class="num">2</span>,<span class="prop">c</span>:<span class="num">3</span>})\n<span class="cm">// → ['a','b','c']</span>`,run:()=>JSON.stringify(Object.keys({a:1,b:2,c:3}))},
+  {cat:'all',name:'Object.values()',sig:'Object.values(obj)',tag:'tag-new',tagL:'Array',desc:'Bütün <strong>dəyərləri (value)</strong> massiv kimi qaytarır.',code:`Object.<span class="fn">values</span>({<span class="prop">a</span>:<span class="num">1</span>,<span class="prop">b</span>:<span class="num">2</span>})\n<span class="cm">// → [1,2]</span>`,run:()=>JSON.stringify(Object.values({a:1,b:2}))},
+  {cat:'all',name:'Object.entries()',sig:'Object.entries(obj)',tag:'tag-new',tagL:'Array',desc:'<strong>[key,value]</strong> cütlərini massiv kimi qaytarır.',code:`Object.<span class="fn">entries</span>({<span class="prop">a</span>:<span class="num">1</span>,<span class="prop">b</span>:<span class="num">2</span>})\n<span class="cm">// → [['a',1],['b',2]]</span>`,run:()=>JSON.stringify(Object.entries({a:1,b:2}))},
+  {cat:'all',name:'Object.assign()',sig:'Object.assign(target,src)',tag:'tag-mut',tagL:'Dəyişdirir',desc:'Bir obyektin xassələrini <strong>başqasına kopyalayır</strong>.',code:`Object.<span class="fn">assign</span>({<span class="prop">a</span>:<span class="num">1</span>},{<span class="prop">b</span>:<span class="num">2</span>})\n<span class="cm">// → {a:1,b:2}</span>`,run:()=>JSON.stringify(Object.assign({a:1},{b:2}))},
+  {cat:'all',name:'Spread {...obj}',sig:'{ ...obj1, ...obj2 }',tag:'tag-new',tagL:'Yeni Obyekt',desc:'Obyektləri <strong>yaymaq</strong> üçün — birləşdirmək, kopyalamaq.',code:`<span class="kw">const</span> c = {...{<span class="prop">x</span>:<span class="num">1</span>},...{<span class="prop">y</span>:<span class="num">2</span>}}\n<span class="cm">// → {x:1,y:2}</span>`,run:()=>JSON.stringify({...{x:1},...{y:2}})},
+  {cat:'all',name:'Destrukturizasiya',sig:'const { key } = obj',tag:'tag-new',tagL:'Dəyişən',desc:'Xassələri <strong>ayrı dəyişənlərə</strong> çıxarır.',code:`<span class="kw">const</span> {<span class="prop">ad</span>,<span class="prop">yaş</span>} = {<span class="prop">ad</span>:<span class="str">'Əli'</span>,<span class="prop">yaş</span>:<span class="num">25</span>};\n<span class="cm">// ad → 'Əli' | yaş → 25</span>`,run:()=>{const{ad,yaş}={ad:'Əli',yaş:25};return`ad:${ad} | yaş:${yaş}`}},
+  {cat:'all',name:'Object.freeze()',sig:'Object.freeze(obj)',tag:'tag-mut',tagL:'Donuq',desc:'Obyekti <strong>dondurur</strong> — dəyişdirilə bilməz.',code:`<span class="kw">const</span> o = Object.<span class="fn">freeze</span>({<span class="prop">x</span>:<span class="num">1</span>});\no.<span class="prop">x</span> = <span class="num">99</span>;  <span class="cm">// heç nə olmaz!</span>`,run:()=>{const o=Object.freeze({x:1});o.x=99;return`x:${o.x}`}},
+  {cat:'all',name:'hasOwnProperty()',sig:'obj.hasOwnProperty(key)',tag:'tag-bool',tagL:'Boolean',desc:'Açarın <strong>mövcud olub-olmadığını</strong> yoxlayır.',code:`{<span class="prop">ad</span>:<span class="str">'Əli'</span>}.<span class="fn">hasOwnProperty</span>(<span class="str">'ad'</span>)  <span class="cm">// true</span>`,run:()=>`'ad':${{ad:'Əli'}.hasOwnProperty('ad')} | 'yaş':${{ad:'Əli'}.hasOwnProperty('yaş')}`},
+],
+fn: [
+  {cat:'all',name:'Function Declaration',sig:'function name(p){ }',tag:'tag-new',tagL:'Funksiya',desc:'Klassik yazılış. <strong>Hoisting</strong> dəstəkləyir — elanından əvvəl çağırıla bilər.',code:`<span class="kw">function</span> <span class="fn">toplam</span>(a,b){ <span class="kw">return</span> a+b }\n<span class="fn">toplam</span>(<span class="num">3</span>,<span class="num">7</span>)  <span class="cm">// → 10</span>`,run:()=>{function t(a,b){return a+b}return t(3,7)}},
+  {cat:'all',name:'Function Expression',sig:'const f = function(p){ }',tag:'tag-new',tagL:'Funksiya',desc:'Dəyişənə mənimsədilir. <strong>Hoisting yoxdur</strong>.',code:`<span class="kw">const</span> <span class="fn">vur</span> = <span class="kw">function</span>(a,b){ <span class="kw">return</span> a*b };\n<span class="fn">vur</span>(<span class="num">4</span>,<span class="num">5</span>)  <span class="cm">// → 20</span>`,run:()=>{const v=function(a,b){return a*b};return v(4,5)}},
+  {cat:'all',name:'Arrow Function',sig:'const f = (p) => expr',tag:'tag-new',tagL:'Arrow',desc:'Qısa yazılış. <code>this</code> bağlamaz. Callback-lər üçün <strong>ideal</strong>.',code:`<span class="kw">const</span> <span class="fn">kare</span> = n => n*n;\n<span class="fn">kare</span>(<span class="num">5</span>)  <span class="cm">// → 25</span>`,run:()=>{const k=n=>n*n;return k(5)}},
+  {cat:'all',name:'Default Parametrlər',sig:'function(a, b = val)',tag:'tag-new',tagL:'Parametr',desc:'Parametr verilməsə <strong>standart dəyər</strong> işlənir.',code:`<span class="kw">function</span> <span class="fn">salam</span>(ad=<span class="str">'Qonaq'</span>){ <span class="kw">return</span> <span class="str">\`Salam, \${ad}!\`</span> }\n<span class="fn">salam</span>()  <span class="cm">// → 'Salam, Qonaq!'</span>`,run:()=>{function s(ad='Qonaq'){return`Salam, ${ad}!`}return`salam('Əli'):"${s('Əli')}" | salam():"${s()}"`}},
+  {cat:'all',name:'Rest (...args)',sig:'function(...args)',tag:'tag-new',tagL:'Array',desc:'<strong>Bütün parametrləri massivə</strong> yığır.',code:`<span class="kw">function</span> <span class="fn">cem</span>(...r){ <span class="kw">return</span> r.<span class="fn">reduce</span>((t,n)=>t+n,<span class="num">0</span>) }\n<span class="fn">cem</span>(<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>,<span class="num">5</span>)  <span class="cm">// → 15</span>`,run:()=>{function c(...r){return r.reduce((t,n)=>t+n,0)}return c(1,2,3,4,5)}},
+  {cat:'all',name:'Callback',sig:'fn(anotherFn)',tag:'tag-new',tagL:'Funksiya',desc:'Başqa funksiyaya <strong>arqument kimi verilən funksiya</strong>.',code:`[<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>].<span class="fn">map</span>(n => n*<span class="num">2</span>)\n<span class="cm">// n=>n*2 bir callback-dir</span>`,run:()=>JSON.stringify([1,2,3].map(n=>n*2))},
+  {cat:'all',name:'IIFE',sig:'(function(){ })()',tag:'tag-void',tagL:'Dərhal',desc:'<strong>Dərhal işlənən funksiya</strong> — elan edildiyi anda icra olunur.',code:`<span class="kw">const</span> n = (<span class="kw">function</span>(){\n  <span class="kw">return</span> <span class="num">10</span>*<span class="num">10</span>;\n})();\n<span class="cm">// n → 100</span>`,run:()=>(function(){return 10*10})()},
+],
+for: [
+  {cat:'all',name:'for',sig:'for(init; cond; update)',tag:'tag-void',tagL:'Döngü',desc:'Klassik sayma döngüsü. <strong>İndeks lazım olduqda</strong> istifadə et.',code:`<span class="kw">for</span>(<span class="kw">let</span> i=<span class="num">0</span>; i&lt;<span class="num">5</span>; i++){\n  <span class="cm">// i: 0,1,2,3,4</span>\n}`,run:()=>{let r=[];for(let i=0;i<5;i++)r.push(i);return`[${r.join(',')}]`}},
+  {cat:'all',name:'for...of',sig:'for(const item of arr)',tag:'tag-void',tagL:'Döngü',desc:'<strong>Array, String, Set</strong> üzərindən keçmək üçün ideal. İndeksə ehtiyac yoxdursa seç.',code:`<span class="kw">for</span>(<span class="kw">const</span> m <span class="kw">of</span> [<span class="str">'alma'</span>,<span class="str">'kivi'</span>]){\n  <span class="cm">// m → 'alma', 'kivi'</span>\n}`,run:()=>{let r=[];for(const m of['alma','kivi'])r.push(m);return JSON.stringify(r)}},
+  {cat:'all',name:'for...in',sig:'for(const key in obj)',tag:'tag-void',tagL:'Döngü',desc:'<strong>Obyektin key-ləri</strong> üzərindən keçər. Massivlər üçün tövsiyə edilmir.',code:`<span class="kw">const</span> o = {<span class="prop">a</span>:<span class="num">1</span>,<span class="prop">b</span>:<span class="num">2</span>};\n<span class="kw">for</span>(<span class="kw">const</span> k <span class="kw">in</span> o){\n  <span class="cm">// k → 'a', 'b'</span>\n}`,run:()=>{const o={a:1,b:2};let r=[];for(const k in o)r.push(`${k}:${o[k]}`);return r.join(' | ')}},
+  {cat:'all',name:'while',sig:'while(condition)',tag:'tag-void',tagL:'Döngü',desc:'Şərt <strong>doğru olduqca</strong> işlər. Neçə dəfə döngü döyəcəyin bilinmədikdə.',code:`<span class="kw">let</span> i = <span class="num">0</span>;\n<span class="kw">while</span>(i < <span class="num">5</span>){ i++; }\n<span class="cm">// i → 5</span>`,run:()=>{let i=0;while(i<5)i++;return`son dəyər: ${i}`}},
+  {cat:'all',name:'do...while',sig:'do{ } while(cond)',tag:'tag-void',tagL:'Döngü',desc:'<strong>Ən azı bir dəfə</strong> işlər, sonra şərti yoxlayır.',code:`<span class="kw">let</span> i=<span class="num">0</span>;\n<span class="kw">do</span>{ i++; } <span class="kw">while</span>(i<<span class="num">3</span>);\n<span class="cm">// i → 3</span>`,run:()=>{let i=0;do{i++}while(i<3);return`son dəyər: ${i}`}},
+  {cat:'all',name:'break / continue',sig:'break; / continue;',tag:'tag-void',tagL:'Nəzarət',desc:'<code>break</code> → döngünü <strong>dayandırır</strong>. <code>continue</code> → addımı <strong>atlar</strong>.',code:`<span class="kw">for</span>(<span class="kw">let</span> i=<span class="num">0</span>; i&lt;<span class="num">8</span>; i++){\n  <span class="kw">if</span>(i===<span class="num">3</span>) <span class="kw">continue</span>; <span class="cm">// 3-ü atla</span>\n  <span class="kw">if</span>(i===<span class="num">6</span>) <span class="kw">break</span>;    <span class="cm">// 6-da dur</span>\n}\n<span class="cm">// çıxış: 0,1,2,4,5</span>`,run:()=>{let r=[];for(let i=0;i<8;i++){if(i===3)continue;if(i===6)break;r.push(i)}return`[${r.join(',')}]`}},
+]
+};
+
+// ── RENDER ────────────────────────────────────────
+
+const rendered = {};
+
+function buildGrid(key){
+  const grid = document.getElementById(key+'-grid');
+  if(!grid || rendered[key]) return;
+  rendered[key] = true;
+  DATA[key].forEach((item, i) => {
+    const id = 'o_'+key+'_'+i;
+    const card = document.createElement('div');
+    card.className = 'method-card';
+    card.dataset.cat = item.cat;
+    card.innerHTML =
+      '<div class="method-name">'+item.name+'</div>'+
+      '<div class="method-sig">'+item.sig+'</div>'+
+      '<span class="tag '+item.tag+'">'+item.tagL+'</span>'+
+      '<div class="method-desc">'+item.desc+'</div>'+
+      '<div class="code-block">'+
+        '<button class="run-btn" data-id="'+id+'" data-key="'+key+'" data-idx="'+i+'">▶ İcra Et</button>'+
+        item.code+
+        '<div class="output" id="'+id+'"></div>'+
+      '</div>';
+    grid.appendChild(card);
+  });
+
+  // Attach run buttons
+  grid.querySelectorAll('.run-btn').forEach(btn => {
+    btn.addEventListener('click', function(){
+      const outEl = document.getElementById(this.dataset.id);
+      try {
+        const res = DATA[this.dataset.key][+this.dataset.idx].run();
+        outEl.textContent = '→ ' + res;
+        outEl.classList.add('show');
+      } catch(e) {
+        outEl.textContent = 'Xəta: ' + e.message;
+        outEl.classList.add('show');
+      }
+    });
+  });
+}
+
+// ── NAVIGATION ────────────────────────────────────
+
+const home = document.getElementById('home');
+const pages = document.querySelectorAll('.page');
+const accentMap = {arr:'var(--arr)',str:'var(--str)',num:'var(--num)',obj:'var(--obj)',fn:'var(--fn)',for:'var(--for)',js:'var(--js)'};
+
+function openPage(name){
+  home.style.display = 'none';
+  pages.forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.documentElement.style.setProperty('--accent', accentMap[name]);
+  if(DATA[name]) buildGrid(name);
+  window.scrollTo(0,0);
+}
+
+function goHome(){
+  pages.forEach(p => p.classList.remove('active'));
+  home.style.display = 'flex';
+  window.scrollTo(0,0);
+}
+
+// Catalog cards → open page
+document.querySelectorAll('.cat-card[data-page]').forEach(card => {
+  card.addEventListener('click', function(){
+    openPage(this.dataset.page);
+  });
+});
+
+// Back buttons
+document.querySelectorAll('.back-btn').forEach(btn => {
+  btn.addEventListener('click', goHome);
+});
+
+// Tab filtering
+document.querySelectorAll('.tabs').forEach(tabGroup => {
+  tabGroup.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', function(){
+      tabGroup.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+      const cat = this.dataset.cat;
+      const page = tabGroup.dataset.page;
+      document.getElementById(page+'-grid').querySelectorAll('.method-card').forEach(card => {
+        card.style.display = (cat === 'all' || card.dataset.cat === cat) ? '' : 'none';
+      });
+    });
+  });
+});
+
+// Big example button
+const bigBtn = document.getElementById('big-run-btn');
+if(bigBtn){
+  bigBtn.addEventListener('click', function(){
+    const out = document.getElementById('big-out');
+    const t=[
+      {id:1,ad:'Əli Həsənov',bal:85,aktiv:true},
+      {id:2,ad:'Günel Əliyeva',bal:92,aktiv:true},
+      {id:3,ad:'Tural Babayev',bal:60,aktiv:false},
+      {id:4,ad:'Nigar Quliyeva',bal:78,aktiv:true},
+    ];
+    const ak=t.filter(x=>x.aktiv);
+    const ad=ak.map(x=>x.ad.toUpperCase());
+    const ob=(ak.reduce((s,x)=>s+x.bal,0)/ak.length).toFixed(1);
+    const tap=t.find(x=>x.ad.startsWith('Ə'));
+    const yn=t.map(x=>({...x,qiymet:x.bal>=90?'Əla':x.bal>=70?'Yaxşı':'Kafi'}));
+    out.textContent=
+`1️⃣  filter → Aktiv tələbələr:
+    ${ak.map(x=>x.ad).join(', ')}
+
+2️⃣  map + toUpperCase → Böyük hərflə:
+    ${ad.join(', ')}
+
+3️⃣  reduce → Orta bal:
+    ${ob}
+
+4️⃣  find + startsWith('Ə') → Tapıldı:
+    ${tap.ad}  (bal: ${tap.bal})
+
+5️⃣  map + spread → Qiymət key əlavə edildi:
+${yn.map(x=>`    ${x.ad} → ${x.qiymet}`).join('\n')}
+
+6️⃣  join → Adlar birləşdirildi:
+    "${ad.join(', ')}"`;
+    out.classList.add('show');
+  });
+}
+
+})();
+</script>
+</body>
+</html>
